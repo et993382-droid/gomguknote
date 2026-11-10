@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { getAdminSession } from "@/lib/auth";
+import { SignOutButton } from "@/components/SignOutButton";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const session = await getAdminSession();
+
+  return (
+    <div className="min-h-screen">
+      <header className="border-b border-gomguk-200 bg-white">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link href="/admin" className="font-bold">
+              🍲 관리자
+            </Link>
+            <Link
+              href="/"
+              className="text-sm text-gomguk-600 hover:underline"
+            >
+              사이트 보기
+            </Link>
+            <Link
+              href="/admin/trash"
+              className="text-sm text-gomguk-600 hover:underline"
+            >
+              휴지통
+            </Link>
+          </div>
+          {session && <SignOutButton />}
+        </div>
+      </header>
+      <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
+    </div>
+  );
+}
