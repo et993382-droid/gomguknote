@@ -153,6 +153,7 @@ npm run dev                 # http://localhost:3000
 | 로그인 후 계속 로그인 화면으로 돌아옴 | `NEXTAUTH_URL`이 실제 접속 주소와 다름 (`https://...`) |
 | `/admin/login`에서 "지금은 로그인할 수 없습니다" | DB 연결 실패. Vercel 로그의 `[auth] 사용자 조회 중 실패` 확인 |
 | 빌드 실패 `prisma migrate deploy` 단계 | DB 주소가 풀러(6543)일 수 있음 → 직접 주소로 바꿔 재배포 (4-A) |
+| 런타임 `Prisma Client could not locate the Query Engine for runtime "rhel-openssl-3.0.x"` | `prisma/schema.prisma`의 `binaryTargets`에 배포 런타임이 들어 있는지 확인 (`native`, `rhel-openssl-3.0.x` 기본 포함) |
 | 파일 업로드 버튼이 안 보임 | S3 환경변수 미설정 (의도된 동작) |
 
 ---

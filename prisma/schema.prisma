@@ -3,6 +3,9 @@
 
 generator client {
   provider = "prisma-client-js"
+  // Vercel(Amazon Linux 2023) 런타임에서 쓸 쿼리 엔진을 함께 내려받는다.
+  // 로컬(native)과 배포(rhel-openssl-3.0.x) 양쪽을 포함해 두면 환경이 달라도 뜬다.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
