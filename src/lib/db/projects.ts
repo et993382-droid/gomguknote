@@ -184,6 +184,9 @@ export async function listProjects(
 
   const total = await countIndex(ctx, LIST_GSI1PK);
 
+  // 범위를 벗어난 페이지는 빈 목록 (앞부분을 읽어 건너뛰는 비용도 들이지 않는다)
+  if (skip >= total) return { items: [], total };
+
   // DynamoDB에는 OFFSET이 없어 페이지 앞부분을 키만 읽어 건너뛴다
   let key: Record<string, unknown> | undefined;
   let skipped = 0;

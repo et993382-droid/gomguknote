@@ -58,7 +58,7 @@ test("목록 정렬: sortOrder 오름차순 → createdAt 내림차순", async (
 });
 
 test("페이지네이션: 9개씩, 마지막 페이지와 빈 페이지", async () => {
-  const { db, clock } = setup();
+  const { db, clock, fake } = setup();
   for (let i = 1; i <= 10; i += 1) {
     clock.advance(1000);
     await db.projects.create({ ...base, title: `P${i}`, sortOrder: i });
@@ -77,6 +77,13 @@ test("페이지네이션: 9개씩, 마지막 페이지와 빈 페이지", async 
   // 페이지 사이에 겹치는 항목이 없다
   const ids = new Set([...page1.items, ...page2.items].map((p) => p.id));
   assert.equal(ids.size, 10);
+
+  // 범위를 한참 벗어난 페이지는 목록을 읽지 않고 바로 빈 결과 (COUNT 조회 1번)
+  fake.calls.length = 0;
+  const far = await db.projects.list({ page: 500, pageSize: 9 });
+  assert.deepEqual(far.items, []);
+  assert.equal(far.total, 10);
+  assert.deepEqual(fake.calls, ["QueryCommand"]);
 });
 
 test("소프트 삭제 → 휴지통 → 복원", async () => {
