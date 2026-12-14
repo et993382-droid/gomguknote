@@ -47,8 +47,6 @@ export function createDb(ctx: DbContext) {
         attachments.createAttachment(ctx, projectId, input),
       softDelete: (projectId: string, attachmentId: string) =>
         attachments.softDeleteAttachment(ctx, projectId, attachmentId),
-      removeItem: (projectId: string, attachmentId: string) =>
-        attachments.deleteAttachmentItem(ctx, projectId, attachmentId),
     },
     users: {
       getByEmail: (email: string) => users.getUserByEmail(ctx, email),

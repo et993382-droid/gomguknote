@@ -7,9 +7,3 @@ export interface DbContext {
   readonly table: string;
   now: () => Date;
 }
-
-export interface DbQueryMetrics {
-  itemCount: number;
-  scannedCount: number;
-  lastEvaluatedKey?: Record<string, unknown>;
-}

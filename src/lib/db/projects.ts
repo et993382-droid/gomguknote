@@ -6,6 +6,7 @@ import {
   QueryCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { randomUUID } from "crypto";
+import { queryChildren } from "./query";
 import type { ProjectRecord } from "../models";
 import type { StageKey } from "../stages";
 import type { DbContext } from "./context";
@@ -311,21 +312,8 @@ export async function purgeProject(ctx: DbContext, id: string): Promise<boolean>
   const current = await getProject(ctx, id);
   if (!current) return false;
 
-  const children: Item[] = [];
-  let key: Record<string, unknown> | undefined;
-  do {
-    const out = await ctx.client.send(
-      new QueryCommand({
-        TableName: ctx.table,
-        KeyConditionExpression: "#pk = :pk",
-        ExpressionAttributeNames: { "#pk": "pk" },
-        ExpressionAttributeValues: { ":pk": projectPk(id) },
-        ...(key ? { ExclusiveStartKey: key } : {}),
-      }),
-    );
-    children.push(...((out.Items as Item[] | undefined) ?? []));
-    key = out.LastEvaluatedKey as Record<string, unknown> | undefined;
-  } while (key);
+  // 프로젝트 파티션(요구사항·첨부 + 자기가 자신)을 한 번에 읽어 지운다
+  const children: Item[] = await queryChildren(ctx, projectPk(id));
 
   // BatchWrite는 요청당 25건까지
   const requests = children

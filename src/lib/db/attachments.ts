@@ -1,4 +1,4 @@
-import { DeleteCommand, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { randomUUID } from "crypto";
 import type { AttachmentKind, AttachmentRecord } from "../models";
 import type { DbContext } from "./context";
@@ -110,19 +110,4 @@ export async function softDeleteAttachment(
     }),
   );
   return next;
-}
-
-export async function deleteAttachmentItem(
-  ctx: DbContext,
-  projectId: string,
-  attachmentId: string,
-): Promise<boolean> {
-  if (!isValidId(projectId) || !isValidId(attachmentId)) return false;
-  await ctx.client.send(
-    new DeleteCommand({
-      TableName: ctx.table,
-      Key: { pk: projectPk(projectId), sk: attachmentSk(attachmentId) },
-    }),
-  );
-  return true;
 }
