@@ -1,8 +1,8 @@
 import { NextAuthOptions, getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
-import type { UserRole } from "@prisma/client";
-import { prisma } from "./prisma";
+import type { UserRole } from "./models";
+import { db } from "./db";
 import { checkRateLimit, recordFailure, resetRateLimit } from "./rate-limit";
 
 // 로그인 브루트포스 방어: 같은 IP+이메일 조합으로 10분에 5번 실패하면 10분 차단
@@ -21,7 +21,7 @@ export const LOGIN_UNAVAILABLE = "LOGIN_UNAVAILABLE";
 const DUMMY_HASH =
   "$2a$10$cLKk4wfwN3hec2YSO9FqNO.WqONl.ZlTHMv.i9rda2tTdUusFGvjS";
 
-// Vercel: x-forwarded-for, 그 외: x-real-ip. 헤더를 못 읽으면 "unknown"으로 묶는다.
+// API Gateway/프록시: x-forwarded-for, 그 외: x-real-ip. 헤더를 못 읽으면 "unknown"으로 묶는다.
 function clientIp(headers: unknown): string {
   const get = (name: string): string | null => {
     if (!headers) return null;
@@ -66,13 +66,11 @@ export const authOptions: NextAuthOptions = {
           throw new Error(`${LOGIN_RATE_LIMITED}:${minutes}`);
         }
 
-        const user = await prisma.user
-          .findUnique({ where: { email } })
-          .catch((error: unknown) => {
-            // Prisma 오류 메시지(환경변수·스키마 정보)를 클라이언트에 노출하지 않는다
-            console.error("[auth] 사용자 조회 실패", error);
-            throw new Error(LOGIN_UNAVAILABLE);
-          });
+        const user = await db.users.getByEmail(email).catch((error: unknown) => {
+          // DynamoDB 오류 메시지(테이블·리전 정보)를 클라이언트에 노출하지 않는다
+          console.error("[auth] 사용자 조회 실패", error);
+          throw new Error(LOGIN_UNAVAILABLE);
+        });
         const ok = await compare(password, user?.passwordHash ?? DUMMY_HASH);
 
         if (!user || !ok) {

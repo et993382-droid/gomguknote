@@ -12,6 +12,12 @@ next-env.d.ts
 # production
 /dist
 
+# AWS SAM 빌드 산출물
+/.aws-sam/
+
+# samconfig.toml 에는 NextAuthSecret 이 평문으로 저장된다 — 커밋 금지
+samconfig.toml
+
 # env (예시 파일은 추적됨)
 .env
 .env*.local
@@ -27,6 +33,3 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-
-# prisma local
-/prisma/migrations/dev.db*

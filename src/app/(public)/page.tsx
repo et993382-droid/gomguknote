@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { isS3Configured, getSignedDownloadUrl } from "@/lib/s3";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Pagination } from "@/components/Pagination";
@@ -29,15 +29,7 @@ export default async function HomePage({
 }) {
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10) || 1);
 
-  const [total, projects] = await Promise.all([
-    prisma.project.count({ where: { deletedAt: null } }),
-    prisma.project.findMany({
-      where: { deletedAt: null },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-    }),
-  ]);
+  const { items: projects, total } = await db.projects.list({ page, pageSize: PAGE_SIZE });
 
   const items: ProjectListItem[] = await Promise.all(
     projects.map(async (p) => ({

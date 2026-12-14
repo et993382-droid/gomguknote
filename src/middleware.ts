@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
-// /admin/* 보호 (login 페이지 제외) — Edge 런타임에서 실행되므로 Prisma 미사용
+// /admin/* 보호 (login 페이지 제외) — Edge 런타임에서 실행되므로 DB 미사용
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 

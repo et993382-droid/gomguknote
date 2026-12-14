@@ -1,0 +1,23 @@
+version = 0.1
+
+[default.global]
+region = "ap-northeast-2"
+
+[default.global.parameters]
+region = "ap-northeast-2"
+
+[default.deploy.parameters]
+stack_name = "gomguknote-dev"
+resolve_s3 = true
+s3_prefix = "gomguknote-dev"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+parameter_overrides = "Stage=\"dev\""
+
+[prod.deploy.parameters]
+stack_name = "gomguknote-prod"
+resolve_s3 = true
+s3_prefix = "gomguknote-prod"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+parameter_overrides = "Stage=\"prod\""

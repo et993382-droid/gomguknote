@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 import { isS3Configured, getSignedDownloadUrl } from "@/lib/s3";
 import { safeHttpUrl } from "@/lib/url";
@@ -35,30 +35,24 @@ export default async function ProjectDetailPage({
   const session = await getAdminSession();
   const isAdmin = Boolean(session);
 
-  const project = await prisma.project.findUnique({
-    where: { id: params.id },
-    include: {
-      requirements: {
-        // 공개 화면에는 확정(confirmed)된 요구사항만 노출한다.
-        // 미확정 초안(draft)은 관리자에게만 보인다.
-        where: isAdmin ? undefined : { status: "confirmed" },
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-      },
-      attachments: {
-        // 삭제(비공개)된 첨부 제외
-        where: { deletedAt: null },
-        orderBy: { createdAt: "asc" },
-      },
-    },
-  });
-
+  const project = await db.projects.get(params.id);
   if (!project || project.deletedAt) notFound();
+
+  // 공개 화면에는 확정(confirmed)된 요구사항만 노출한다.
+  // 미확정 초안(draft)은 관리자에게만 보인다.
+  const projectRequirements = await db.requirements.list(
+    project.id,
+    isAdmin ? undefined : { status: "confirmed" },
+  );
+
+  // 삭제(비공개)된 첨부는 목록에서 제외된다
+  const projectAttachments = await db.attachments.list(project.id);
 
   const thumbnailUrl = safeHttpUrl(
     await resolveUrl(project.thumbnailKey, project.thumbnailUrl),
   );
 
-  const requirements: RequirementItem[] = project.requirements.map((r) => ({
+  const requirements: RequirementItem[] = projectRequirements.map((r) => ({
     id: r.id,
     content: r.content,
     status: r.status,
@@ -70,7 +64,7 @@ export default async function ProjectDetailPage({
     : 0;
 
   const attachments: AttachmentItem[] = await Promise.all(
-    project.attachments.map(async (a) => ({
+    projectAttachments.map(async (a) => ({
       id: a.id,
       name: a.name,
       type: a.type,

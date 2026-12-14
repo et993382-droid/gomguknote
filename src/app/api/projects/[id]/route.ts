@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { projectUpdateSchema } from "@/lib/validators";
 import { deleteObject } from "@/lib/s3";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 // 프로젝트 수정 (관리자만)
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
@@ -18,7 +19,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
   const d = parsed.data;
 
-  const exists = await prisma.project.findUnique({ where: { id: params.id } });
+  const exists = await db.projects.get(params.id);
   if (!exists) return NextResponse.json({ error: "없음" }, { status: 404 });
 
   // 썸네일이 교체/삭제된 경우 이전 S3 객체 정리
@@ -26,18 +27,17 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     await deleteObject(exists.thumbnailKey).catch(() => {});
   }
 
-  await prisma.project.update({
-    where: { id: params.id },
-    data: {
-      ...(d.title !== undefined && { title: d.title }),
-      ...(d.summary !== undefined && { summary: d.summary }),
-      ...(d.content !== undefined && { content: d.content }),
-      ...(d.stage !== undefined && { stage: d.stage }),
-      ...(d.thumbnailUrl !== undefined && { thumbnailUrl: d.thumbnailUrl }),
-      ...(d.thumbnailKey !== undefined && { thumbnailKey: d.thumbnailKey }),
-      ...(d.sortOrder !== undefined && { sortOrder: d.sortOrder }),
-    },
+  const updated = await db.projects.update(params.id, {
+    ...(d.title !== undefined && { title: d.title }),
+    ...(d.summary !== undefined && { summary: d.summary }),
+    ...(d.content !== undefined && { content: d.content }),
+    ...(d.stage !== undefined && { stage: d.stage }),
+    ...(d.thumbnailUrl !== undefined && { thumbnailUrl: d.thumbnailUrl }),
+    ...(d.thumbnailKey !== undefined && { thumbnailKey: d.thumbnailKey }),
+    ...(d.sortOrder !== undefined && { sortOrder: d.sortOrder }),
   });
+
+  if (!updated) return NextResponse.json({ error: "없음" }, { status: 404 });
 
   return NextResponse.json({ ok: true });
 }
@@ -48,22 +48,19 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   if (!session) return NextResponse.json({ error: "권한 없음" }, { status: 401 });
 
   const purge = req.nextUrl.searchParams.get("purge") === "1";
-  const project = await prisma.project.findUnique({ where: { id: params.id } });
+  const project = await db.projects.get(params.id);
   if (!project) return NextResponse.json({ error: "없음" }, { status: 404 });
 
   if (purge) {
-    const attachments = await prisma.attachment.findMany({ where: { projectId: params.id } });
+    const attachments = await db.attachments.list(params.id, { includeDeleted: true });
     const keys = [project.thumbnailKey, ...attachments.map((a) => a.filePath)].filter(
       (k): k is string => Boolean(k),
     );
     await Promise.all(keys.map((k) => deleteObject(k).catch(() => {})));
-    await prisma.project.delete({ where: { id: params.id } });
+    await db.projects.purge(params.id);
     return NextResponse.json({ ok: true, purged: true });
   }
 
-  await prisma.project.update({
-    where: { id: params.id },
-    data: { deletedAt: new Date() },
-  });
+  await db.projects.softDelete(params.id);
   return NextResponse.json({ ok: true });
 }
