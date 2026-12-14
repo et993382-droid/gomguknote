@@ -1,19 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { attachmentCreateSchema } from "@/lib/validators";
 
 export const runtime = "nodejs";
 
-const attachmentCreateSchema = z.object({
-  name: z.string().min(1).max(200),
-  type: z.enum(["file", "link"]),
-  filePath: z.string().optional().nullable(),
-  externalUrl: z.string().url().optional().nullable(),
-  fileSize: z.number().int().optional().nullable(),
-});
-
 // 첨부 추가 (관리자만) — 파일은 업로드 후 key 전달, 링크는 externalUrl 전달
+// externalUrl은 attachmentCreateSchema에서 http/https만 통과한다.
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "권한 없음" }, { status: 401 });

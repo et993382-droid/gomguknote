@@ -84,6 +84,11 @@ export function RequirementManager({
               {String(i + 1).padStart(2, "0")}.
             </span>
             <div className="flex-1">
+              {canEdit && it.status === "draft" && editingId !== it.id && (
+                <span className="mr-1 text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 align-middle">
+                  초안
+                </span>
+              )}
               {editingId === it.id ? (
                 <div className="flex gap-2">
                   <textarea

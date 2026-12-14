@@ -7,6 +7,7 @@ import {
   buildObjectKey,
   getSignedDownloadUrl,
 } from "@/lib/s3";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL, checkUpload } from "@/lib/upload";
 
 export const runtime = "nodejs";
 
@@ -25,10 +26,34 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "S3 미설정 (.env 확인)" }, { status: 503 });
   }
 
-  const form = await req.formData();
+  // 본문을 메모리에 올리기 전에 크기부터 확인 (multipart 오버헤드 감안해 64KB 여유)
+  const declaredLength = Number(req.headers.get("content-length") ?? "0");
+  if (
+    Number.isFinite(declaredLength) &&
+    declaredLength > MAX_UPLOAD_BYTES + 64 * 1024
+  ) {
+    return NextResponse.json(
+      { error: `파일이 너무 큽니다. 최대 ${MAX_UPLOAD_LABEL}까지 올릴 수 있습니다.` },
+      { status: 413 },
+    );
+  }
+
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return NextResponse.json({ error: "업로드 요청을 읽지 못했습니다." }, { status: 400 });
+  }
+
   const file = form.get("file");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "파일 없음" }, { status: 400 });
+  }
+
+  // 크기·확장자·MIME 검증
+  const check = checkUpload(file.name, file.type, file.size);
+  if (!check.ok) {
+    return NextResponse.json({ error: check.error }, { status: check.status });
   }
 
   const buf = Buffer.from(await file.arrayBuffer());

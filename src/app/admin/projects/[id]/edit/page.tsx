@@ -30,6 +30,7 @@ export default async function EditProjectPage({
       <ProjectForm
         mode="edit"
         projectId={p.id}
+        uploadsEnabled={isS3Configured()}
         initial={{
           title: p.title,
           summary: p.summary,

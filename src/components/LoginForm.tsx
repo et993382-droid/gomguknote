@@ -21,7 +21,17 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
     });
     setLoading(false);
     if (res?.error) {
-      setErr("이메일 또는 비밀번호가 올바르지 않습니다.");
+      // 서버(auth.ts)가 던진 코드: LOGIN_RATE_LIMITED:<남은 분>
+      if (res.error.startsWith("LOGIN_RATE_LIMITED")) {
+        const minutes = res.error.split(":")[1];
+        setErr(
+          `로그인 시도가 너무 많습니다. ${minutes ? `${minutes}분 ` : ""}후에 다시 시도해 주세요.`,
+        );
+      } else if (res.error === "LOGIN_UNAVAILABLE") {
+        setErr("지금은 로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+      } else {
+        setErr("이메일 또는 비밀번호가 올바르지 않습니다.");
+      }
     } else {
       router.push(callbackUrl);
       router.refresh();
