@@ -1,14 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { StageBadge } from "@/components/StageBadge";
 import { TrashActions } from "@/components/TrashActions";
 
 export const dynamic = "force-dynamic";
 
 export default async function TrashPage() {
-  const projects = await prisma.project.findMany({
-    where: { deletedAt: { not: null } },
-    orderBy: { deletedAt: "desc" },
-  });
+  const projects = await db.projects.listTrash();
 
   return (
     <div>

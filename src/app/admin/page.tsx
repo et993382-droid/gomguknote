@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { StageBadge } from "@/components/StageBadge";
 import { AdminProjectActions } from "@/components/AdminProjectActions";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  const projects = await prisma.project.findMany({
-    where: { deletedAt: null },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-  });
+  const projects = await db.projects.listAll();
 
   return (
     <div>

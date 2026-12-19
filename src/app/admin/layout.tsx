@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getAdminSession } from "@/lib/auth";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -11,6 +12,9 @@ export default async function AdminLayout({
 }) {
   const session = await getAdminSession();
 
+  // middleware가 1차로 막지만, 경로 매칭이 어긋나도 여기서 다시 막는다 (이중 방어)
+  if (!session) redirect("/admin/login");
+
   return (
     <div className="min-h-screen">
       <header className="border-b border-gomguk-200 bg-white">
@@ -19,10 +23,7 @@ export default async function AdminLayout({
             <Link href="/admin" className="font-bold">
               🍲 관리자
             </Link>
-            <Link
-              href="/"
-              className="text-sm text-gomguk-600 hover:underline"
-            >
+            <Link href="/" className="text-sm text-gomguk-600 hover:underline">
               사이트 보기
             </Link>
             <Link
@@ -32,7 +33,7 @@ export default async function AdminLayout({
               휴지통
             </Link>
           </div>
-          {session && <SignOutButton />}
+          <SignOutButton />
         </div>
       </header>
       <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>

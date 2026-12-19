@@ -1,0 +1,183 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  곰국노트 — Next.js 14(App Router)를 Lambda + HTTP API + DynamoDB + S3 로 서비스한다.
+  요청이 없을 때 비용이 0원인 구성(On-Demand DynamoDB, 상시 서버 없음, VPC·NAT 없음).
+
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, prod]
+    Description: 배포 환경 이름 (테이블 이름에 사용)
+
+  NextAuthSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: >-
+      NextAuth 세션 JWT 서명 키. `openssl rand -base64 32` 결과를 넣는다.
+      바꾸면 기존 로그인 세션이 모두 끊긴다.
+
+  NextAuthUrl:
+    Type: String
+    Default: ''
+    Description: >-
+      사이트 공개 주소(예 https://note.example.com). 비워 두면 이 스택의
+      API Gateway 주소(https://<api-id>.execute-api.<region>.amazonaws.com)를 쓴다.
+
+  WebAdapterLayerVersion:
+    Type: String
+    Default: '30'
+    Description: >-
+      AWS Lambda Web Adapter 레이어 버전.
+      최신 버전: https://github.com/aws/aws-lambda-web-adapter/releases
+
+Conditions:
+  HasNextAuthUrl: !Not [!Equals [!Ref NextAuthUrl, '']]
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [x86_64]
+    Timeout: 30
+
+Resources:
+
+  # ── DynamoDB (On-Demand: 요청이 없으면 비용 0원, 테라바이트 단위 확장) ──
+  # pk/sk 단일 테이블. 프로젝트·요구사항·첨부·관리자 계정이 모두 여기에 들어간다.
+  # 목록/휴지통은 gsi1 하나로 처리하고 Scan 은 쓰지 않는다.
+  GomgukTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub 'gomguknote-${Stage}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: gsi1pk
+          AttributeType: S
+        - AttributeName: gsi1sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: gsi1
+          KeySchema:
+            - AttributeName: gsi1pk
+              KeyType: HASH
+            - AttributeName: gsi1sk
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      SSESpecification:
+        SSEEnabled: true
+
+  # ── 첨부·썸네일 저장용 S3 (비공개, presigned URL 로만 읽기) ──
+  AttachmentsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+
+  # ── HTTP API (모든 경로/메서드를 Next.js 하나로 넘긴다) ──
+  WebApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      Description: 곰국노트 웹 (Next.js)
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+
+  # ── Next.js 앱 (Lambda Web Adapter 로 standalone 서버 실행) ──
+  # `sam build` 가 Makefile 로 .next/standalone 을 묶고 run.sh 를 붙인다.
+  WebFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: run.sh
+      MemorySize: 1024
+      Timeout: 30
+      Layers:
+        - !Sub 'arn:aws:lambda:${AWS::Region}:753240598075:layer:LambdaAdapterLayerX86:${WebAdapterLayerVersion}'
+      Environment:
+        Variables:
+          # Lambda Web Adapter 설정
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/bootstrap
+          AWS_LWA_ENABLE_COMPRESSION: 'true'
+          AWS_LWA_READINESS_CHECK_PATH: /admin/login
+          AWS_LWA_PORT: '3000'
+          # Next.js standalone 서버
+          PORT: '3000'
+          HOSTNAME: 0.0.0.0
+          NODE_ENV: production
+          # 앱 설정
+          NEXTAUTH_SECRET: !Ref NextAuthSecret
+          NEXTAUTH_URL: !If
+            - HasNextAuthUrl
+            - !Ref NextAuthUrl
+            - !Sub 'https://${WebApi}.execute-api.${AWS::Region}.amazonaws.com'
+          TABLE_NAME: !Ref GomgukTable
+          S3_BUCKET: !Ref AttachmentsBucket
+          STAGE: !Ref Stage
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref GomgukTable
+        - S3CrudPolicy:
+            BucketName: !Ref AttachmentsBucket
+      Events:
+        # API Gateway HTTP API 는 "/" 와 "/{proxy+}" 두 개로 모든 요청을 받는다
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WebApi
+            Path: /
+            Method: ANY
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WebApi
+            Path: /{proxy+}
+            Method: ANY
+    Metadata:
+      BuildMethod: makefile
+
+Outputs:
+  ApiUrl:
+    Description: 사이트 주소 (커스텀 도메인을 붙이기 전까지 이 주소를 쓴다)
+    Value: !Sub 'https://${WebApi}.execute-api.${AWS::Region}.amazonaws.com'
+  TableName:
+    Description: DynamoDB 테이블 이름 (관리자 계정 생성 시 TABLE_NAME 으로 지정)
+    Value: !Ref GomgukTable
+  BucketName:
+    Description: 첨부 파일 S3 버킷
+    Value: !Ref AttachmentsBucket
+  FunctionName:
+    Description: Lambda 함수 이름 (로그 확인용)
+    Value: !Ref WebFunction
+  CreateAdminCommand:
+    Description: 배포 직후 관리자 계정을 만들 때 실행할 명령
+    Value: !Sub 'ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=''8자이상'' TABLE_NAME=${GomgukTable} npm run admin:create'

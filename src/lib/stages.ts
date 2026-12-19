@@ -1,4 +1,4 @@
-// 진행 단계 정의 — 클라이언트 컴포넌트에서도 안전하게 import 하도록 Prisma 의존 X
+// 진행 단계 정의 — 클라이언트 컴포넌트에서도 안전하게 import 하도록 DB 의존 X
 
 export type StageKey =
   | "imagination"

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { isS3Configured, getSignedDownloadUrl } from "@/lib/s3";
 import { ProjectForm } from "@/components/ProjectForm";
 
@@ -10,7 +10,7 @@ export default async function EditProjectPage({
 }: {
   params: { id: string };
 }) {
-  const p = await prisma.project.findUnique({ where: { id: params.id } });
+  const p = await db.projects.get(params.id);
   if (!p) notFound();
 
   let thumbPreview: string | null = null;
@@ -30,6 +30,7 @@ export default async function EditProjectPage({
       <ProjectForm
         mode="edit"
         projectId={p.id}
+        uploadsEnabled={isS3Configured()}
         initial={{
           title: p.title,
           summary: p.summary,

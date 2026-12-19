@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { requirementUpdateSchema } from "@/lib/validators";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 // 요구사항 수정 (관리자만)
-export async function PATCH(req: NextRequest, { params }: { params: { id: string; rid: string } }) {
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string; rid: string } },
+) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "권한 없음" }, { status: 401 });
 
@@ -17,32 +21,27 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   }
   const d = parsed.data;
 
-  const exists = await prisma.requirement.findUnique({ where: { id: params.rid } });
-  if (!exists || exists.projectId !== params.id) {
-    return NextResponse.json({ error: "없음" }, { status: 404 });
-  }
-
-  await prisma.requirement.update({
-    where: { id: params.rid },
-    data: {
-      ...(d.content !== undefined && { content: d.content }),
-      ...(d.status !== undefined && { status: d.status }),
-      ...(d.sortOrder !== undefined && { sortOrder: d.sortOrder }),
-    },
+  // 프로젝트 파티션 안에서만 찾으므로 다른 프로젝트의 요구사항은 건드릴 수 없다
+  const updated = await db.requirements.update(params.id, params.rid, {
+    ...(d.content !== undefined && { content: d.content }),
+    ...(d.status !== undefined && { status: d.status }),
+    ...(d.sortOrder !== undefined && { sortOrder: d.sortOrder }),
   });
+  if (!updated) return NextResponse.json({ error: "없음" }, { status: 404 });
+
   return NextResponse.json({ ok: true });
 }
 
 // 요구사항 삭제 (관리자만)
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string; rid: string } }) {
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: { id: string; rid: string } },
+) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ error: "권한 없음" }, { status: 401 });
 
-  const exists = await prisma.requirement.findUnique({ where: { id: params.rid } });
-  if (!exists || exists.projectId !== params.id) {
-    return NextResponse.json({ error: "없음" }, { status: 404 });
-  }
+  const deleted = await db.requirements.remove(params.id, params.rid);
+  if (!deleted) return NextResponse.json({ error: "없음" }, { status: 404 });
 
-  await prisma.requirement.delete({ where: { id: params.rid } });
   return NextResponse.json({ ok: true });
 }

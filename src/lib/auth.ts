@@ -1,8 +1,43 @@
 import { NextAuthOptions, getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
-import type { UserRole } from "@prisma/client";
-import { prisma } from "./prisma";
+import type { UserRole } from "./models";
+import { db } from "./db";
+import { checkRateLimit, recordFailure, resetRateLimit } from "./rate-limit";
+
+// 로그인 브루트포스 방어: 같은 IP+이메일 조합으로 10분에 5번 실패하면 10분 차단
+const LOGIN_RATE_LIMIT = {
+  limit: 5,
+  windowMs: 10 * 60 * 1000,
+  blockMs: 10 * 60 * 1000,
+};
+
+// 클라이언트(LoginForm)가 이 코드를 보고 안내 문구를 바꾼다.
+export const LOGIN_RATE_LIMITED = "LOGIN_RATE_LIMITED";
+// DB 장애 같은 내부 사정은 화면에 그대로 보내지 않는다
+export const LOGIN_UNAVAILABLE = "LOGIN_UNAVAILABLE";
+
+// 계정이 없어도 bcrypt 비교 시간이 같도록 쓰는 더미 해시 (계정 존재 여부 노출 방지)
+const DUMMY_HASH =
+  "$2a$10$cLKk4wfwN3hec2YSO9FqNO.WqONl.ZlTHMv.i9rda2tTdUusFGvjS";
+
+// API Gateway/프록시: x-forwarded-for, 그 외: x-real-ip. 헤더를 못 읽으면 "unknown"으로 묶는다.
+function clientIp(headers: unknown): string {
+  const get = (name: string): string | null => {
+    if (!headers) return null;
+    if (typeof (headers as Headers).get === "function") {
+      return (headers as Headers).get(name);
+    }
+    const record = headers as Record<string, string | string[] | undefined>;
+    const value = record[name] ?? record[name.toLowerCase()];
+    if (Array.isArray(value)) return value[0] ?? null;
+    return value ?? null;
+  };
+
+  const forwarded = get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]!.trim();
+  return get("x-real-ip")?.trim() || "unknown";
+}
 
 // 관리자 로그인에만 사용: 이메일/비밀번호 (bcrypt 검증)
 export const authOptions: NextAuthOptions = {
@@ -15,14 +50,35 @@ export const authOptions: NextAuthOptions = {
         email: { label: "이메일", type: "email" },
         password: { label: "비밀번호", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const email = credentials?.email?.trim().toLowerCase();
         const password = credentials?.password ?? "";
         if (!email || !password) return null;
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) return null;
-        const ok = await compare(password, user.passwordHash);
-        if (!ok) return null;
+
+        const ip = clientIp((req as { headers?: unknown } | undefined)?.headers);
+        const rateKey = `login:${ip}:${email}`;
+
+        // 시도 전에 차단 상태인지 먼저 확인 (DB 조회·bcrypt 전에 끝낸다)
+        const gate = checkRateLimit(rateKey, LOGIN_RATE_LIMIT);
+        if (!gate.allowed) {
+          const minutes = Math.max(1, Math.ceil(gate.retryAfterMs / 60000));
+          // NextAuth가 이 메시지를 /error?error=... 로 돌려주고 클라이언트가 읽는다
+          throw new Error(`${LOGIN_RATE_LIMITED}:${minutes}`);
+        }
+
+        const user = await db.users.getByEmail(email).catch((error: unknown) => {
+          // DynamoDB 오류 메시지(테이블·리전 정보)를 클라이언트에 노출하지 않는다
+          console.error("[auth] 사용자 조회 실패", error);
+          throw new Error(LOGIN_UNAVAILABLE);
+        });
+        const ok = await compare(password, user?.passwordHash ?? DUMMY_HASH);
+
+        if (!user || !ok) {
+          recordFailure(rateKey, LOGIN_RATE_LIMIT);
+          return null;
+        }
+
+        resetRateLimit(rateKey);
         return {
           id: user.id,
           email: user.email,

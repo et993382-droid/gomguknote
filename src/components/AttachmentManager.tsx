@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import type { AttachmentItem } from "@/lib/types";
+import { isHttpUrl, safeHttpUrl } from "@/lib/url";
+import { ACCEPT_ATTR, MAX_UPLOAD_LABEL, checkUpload } from "@/lib/upload";
 
 function formatSize(bytes: number | null) {
   if (!bytes) return "";
@@ -13,10 +15,12 @@ export function AttachmentManager({
   projectId,
   initial,
   canEdit,
+  uploadsEnabled = true,
 }: {
   projectId: string;
   initial: AttachmentItem[];
   canEdit: boolean;
+  uploadsEnabled?: boolean;
 }) {
   const [items, setItems] = useState<AttachmentItem[]>(initial);
   const [linkName, setLinkName] = useState("");
@@ -25,6 +29,10 @@ export function AttachmentManager({
 
   async function addLink() {
     if (!linkName.trim() || !linkUrl.trim()) return;
+    if (!isHttpUrl(linkUrl)) {
+      alert("http:// 또는 https:// 로 시작하는 주소만 추가할 수 있습니다.");
+      return;
+    }
     const res = await fetch(`/api/projects/${projectId}/attachments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -54,6 +62,15 @@ export function AttachmentManager({
   async function uploadFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // 서버에서도 같은 검사를 하지만, 여기서 먼저 알려 주면 업로드 낭비가 없다
+    const check = checkUpload(file.name, file.type, file.size);
+    if (!check.ok) {
+      alert(check.error);
+      e.target.value = "";
+      return;
+    }
+
     setUploading(true);
     try {
       const fd = new FormData();
@@ -86,7 +103,7 @@ export function AttachmentManager({
             filePath: u.key,
             externalUrl: null,
             fileSize: u.size,
-            downloadUrl: u.url ?? null,
+            downloadUrl: safeHttpUrl(u.url),
           },
         ]);
       } else {
@@ -110,8 +127,9 @@ export function AttachmentManager({
     <div>
       <ul className="space-y-2">
         {items.map((a) => {
-          const href = a.type === "link" ? a.externalUrl : a.downloadUrl;
           const isLink = a.type === "link";
+          // http(s)가 아닌 주소는 링크로 렌더하지 않는다 (javascript: 차단)
+          const href = safeHttpUrl(isLink ? a.externalUrl : a.downloadUrl);
           return (
             <li
               key={a.id}
@@ -122,7 +140,7 @@ export function AttachmentManager({
                   <a
                     href={href}
                     target={isLink ? "_blank" : undefined}
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="font-medium text-gomguk-800 hover:underline truncate"
                   >
                     {isLink ? "🔗" : "📄"} {a.name}
@@ -180,16 +198,27 @@ export function AttachmentManager({
             </button>
           </div>
           <div className="flex items-center gap-2">
-            <label className="px-3 py-1.5 rounded-lg border border-gomguk-300 cursor-pointer hover:bg-gomguk-100">
-              {uploading ? "업로드 중..." : "📄 파일 업로드"}
-              <input
-                type="file"
-                className="hidden"
-                onChange={uploadFile}
-                disabled={uploading}
-              />
-            </label>
-            <span className="text-xs text-gomguk-400">PDF, PPTX 등</span>
+            {uploadsEnabled ? (
+              <>
+                <label className="px-3 py-1.5 rounded-lg border border-gomguk-300 cursor-pointer hover:bg-gomguk-100">
+                  {uploading ? "업로드 중..." : "📄 파일 업로드"}
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept={ACCEPT_ATTR}
+                    onChange={uploadFile}
+                    disabled={uploading}
+                  />
+                </label>
+                <span className="text-xs text-gomguk-400">
+                  PDF·이미지·문서, 최대 {MAX_UPLOAD_LABEL}
+                </span>
+              </>
+            ) : (
+              <span className="text-xs text-gomguk-500">
+                파일 업로드가 꺼져 있습니다. (S3 환경변수 미설정 — 링크 첨부는 사용 가능)
+              </span>
+            )}
           </div>
         </div>
       )}

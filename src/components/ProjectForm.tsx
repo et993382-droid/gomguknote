@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { STAGES } from "@/lib/stages";
+import { isHttpUrl } from "@/lib/url";
+import { ACCEPT_ATTR, MAX_UPLOAD_LABEL, checkUpload } from "@/lib/upload";
 
 interface ProjectFormInitial {
   title: string;
@@ -18,10 +20,12 @@ export function ProjectForm({
   mode,
   projectId,
   initial,
+  uploadsEnabled = true,
 }: {
   mode: "new" | "edit";
   projectId?: string;
   initial?: ProjectFormInitial;
+  uploadsEnabled?: boolean;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -42,6 +46,14 @@ export function ProjectForm({
   async function uploadThumb(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    const check = checkUpload(file.name, file.type, file.size);
+    if (!check.ok) {
+      alert(check.error);
+      e.target.value = "";
+      return;
+    }
+
     setUploading(true);
     try {
       const fd = new FormData();
@@ -65,6 +77,10 @@ export function ProjectForm({
   async function save() {
     if (!title.trim() || !summary.trim()) {
       alert("제목과 한 줄 설명은 필수입니다.");
+      return;
+    }
+    if (thumbnailUrl.trim() && !isHttpUrl(thumbnailUrl)) {
+      alert("대표 이미지 URL은 http:// 또는 https:// 로 시작해야 합니다.");
       return;
     }
     setSaving(true);
@@ -172,19 +188,23 @@ export function ProjectForm({
             placeholder="외부 이미지 URL (https://...)"
             className="flex-1 px-3 py-2 rounded-lg border border-gomguk-200"
           />
-          <label className="px-3 py-2 rounded-lg border border-gomguk-300 cursor-pointer hover:bg-gomguk-100">
-            {uploading ? "업로드 중..." : "이미지 업로드"}
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={uploadThumb}
-              disabled={uploading}
-            />
-          </label>
+          {uploadsEnabled && (
+            <label className="px-3 py-2 rounded-lg border border-gomguk-300 cursor-pointer hover:bg-gomguk-100">
+              {uploading ? "업로드 중..." : "이미지 업로드"}
+              <input
+                type="file"
+                accept={ACCEPT_ATTR}
+                className="hidden"
+                onChange={uploadThumb}
+                disabled={uploading}
+              />
+            </label>
+          )}
         </div>
         <p className="text-xs text-gomguk-400 mt-1">
-          URL을 입력하거나 파일을 업로드하세요. 업로드 시 S3에 저장됩니다.
+          {uploadsEnabled
+            ? `URL을 입력하거나 파일을 업로드하세요. 업로드 시 S3에 저장됩니다. (최대 ${MAX_UPLOAD_LABEL})`
+            : "지금은 파일 업로드가 꺼져 있어 URL로만 지정할 수 있습니다. (S3 환경변수 미설정)"}
         </p>
       </div>
       <div className="flex gap-2 pt-2">

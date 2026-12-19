@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 import { projectCreateSchema } from "@/lib/validators";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 // 프로젝트 생성 (관리자만)
 export async function POST(req: NextRequest) {
@@ -19,16 +20,14 @@ export async function POST(req: NextRequest) {
   }
   const d = parsed.data;
 
-  const project = await prisma.project.create({
-    data: {
-      title: d.title,
-      summary: d.summary,
-      content: d.content ?? undefined,
-      stage: d.stage,
-      thumbnailUrl: d.thumbnailUrl ?? undefined,
-      thumbnailKey: d.thumbnailKey ?? undefined,
-      sortOrder: d.sortOrder,
-    },
+  const project = await db.projects.create({
+    title: d.title,
+    summary: d.summary,
+    content: d.content ?? null,
+    stage: d.stage,
+    thumbnailUrl: d.thumbnailUrl ?? null,
+    thumbnailKey: d.thumbnailKey ?? null,
+    sortOrder: d.sortOrder,
   });
 
   return NextResponse.json({ id: project.id }, { status: 201 });
