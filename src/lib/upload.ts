@@ -2,8 +2,9 @@
 // 서버(api/upload)와 클라이언트(업로드 위젯)가 같은 기준을 쓰도록 한 곳에 모아 둔다.
 // 서버 전용 import가 없으므로 클라이언트 컴포넌트에서도 안전하다.
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
-export const MAX_UPLOAD_LABEL = "5MB";
+// Lambda 요청 한도(6MB)에는 base64 로 약 1.33배 커진 본문이 들어가므로 4MB 를 넘기지 않는다
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4MB
+export const MAX_UPLOAD_LABEL = "4MB";
 
 // 확장자 → 허용 MIME 후보 (브라우저가 주는 Content-Type이 이 중 하나여야 함)
 const MIME_BY_EXT: Record<string, string[]> = {
