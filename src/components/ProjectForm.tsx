@@ -122,7 +122,7 @@ export function ProjectForm({
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-gomguk-200"
+          className="w-full px-3 py-2 rounded-lg border border-line"
         />
       </div>
       <div>
@@ -130,7 +130,7 @@ export function ProjectForm({
         <input
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
-          className="w-full px-3 py-2 rounded-lg border border-gomguk-200"
+          className="w-full px-3 py-2 rounded-lg border border-line"
         />
       </div>
       <div>
@@ -139,7 +139,7 @@ export function ProjectForm({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           rows={6}
-          className="w-full px-3 py-2 rounded-lg border border-gomguk-200"
+          className="w-full px-3 py-2 rounded-lg border border-line"
         />
       </div>
       <div className="grid grid-cols-2 gap-4">
@@ -148,7 +148,7 @@ export function ProjectForm({
           <select
             value={stage}
             onChange={(e) => setStage(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-gomguk-200 bg-white"
+            className="w-full px-3 py-2 rounded-lg border border-line bg-white"
           >
             {STAGES.map((s) => (
               <option key={s.key} value={s.key}>
@@ -163,7 +163,7 @@ export function ProjectForm({
             type="number"
             value={sortOrder}
             onChange={(e) => setSortOrder(Number(e.target.value))}
-            className="w-full px-3 py-2 rounded-lg border border-gomguk-200"
+            className="w-full px-3 py-2 rounded-lg border border-line"
           />
         </div>
       </div>
@@ -174,7 +174,7 @@ export function ProjectForm({
           <img
             src={thumbPreview}
             alt="썸네일 미리보기"
-            className="w-full max-w-xs aspect-[16/9] object-cover rounded-lg mb-2 border border-gomguk-200"
+            className="w-full max-w-xs aspect-[16/9] object-cover rounded-lg mb-2 border border-line"
           />
         )}
         <div className="flex flex-wrap items-center gap-2">
@@ -186,10 +186,10 @@ export function ProjectForm({
               setThumbPreview(e.target.value || null);
             }}
             placeholder="외부 이미지 URL (https://...)"
-            className="flex-1 px-3 py-2 rounded-lg border border-gomguk-200"
+            className="flex-1 px-3 py-2 rounded-lg border border-line"
           />
           {uploadsEnabled && (
-            <label className="px-3 py-2 rounded-lg border border-gomguk-300 cursor-pointer hover:bg-gomguk-100">
+            <label className="px-3 py-2 rounded-lg border border-ink-300 cursor-pointer hover:bg-paper-100">
               {uploading ? "업로드 중..." : "이미지 업로드"}
               <input
                 type="file"
@@ -201,7 +201,7 @@ export function ProjectForm({
             </label>
           )}
         </div>
-        <p className="text-xs text-gomguk-400 mt-1">
+        <p className="text-xs text-ink-400 mt-1">
           {uploadsEnabled
             ? `URL을 입력하거나 파일을 업로드하세요. 업로드 시 S3에 저장됩니다. (최대 ${MAX_UPLOAD_LABEL})`
             : "지금은 파일 업로드가 꺼져 있어 URL로만 지정할 수 있습니다. (S3 환경변수 미설정)"}
@@ -211,13 +211,13 @@ export function ProjectForm({
         <button
           onClick={save}
           disabled={saving}
-          className="px-5 py-2 rounded-lg bg-gomguk-500 text-white hover:bg-gomguk-600 disabled:opacity-50"
+          className="px-5 py-2 rounded-lg bg-coral-600 text-white hover:bg-coral-700 disabled:opacity-50"
         >
           {saving ? "저장 중..." : mode === "new" ? "작성" : "수정 저장"}
         </button>
         <button
           onClick={() => router.back()}
-          className="px-5 py-2 rounded-lg border border-gomguk-200 hover:bg-gomguk-100"
+          className="px-5 py-2 rounded-lg border border-line hover:bg-paper-100"
         >
           취소
         </button>

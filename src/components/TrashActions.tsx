@@ -20,7 +20,7 @@ export function TrashActions({ projectId }: { projectId: string }) {
   }
   return (
     <span className="flex gap-2 text-sm whitespace-nowrap">
-      <button onClick={restore} className="text-gomguk-600 hover:underline">
+      <button onClick={restore} className="text-ink-600 hover:underline">
         복원
       </button>
       <button onClick={purge} className="text-red-600 hover:underline">

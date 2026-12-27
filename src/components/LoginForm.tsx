@@ -43,7 +43,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       <h1 className="text-2xl font-bold mb-6 text-center">관리자 로그인</h1>
       <form
         onSubmit={submit}
-        className="space-y-4 bg-white p-6 rounded-2xl border border-gomguk-200"
+        className="space-y-4 bg-white/90 p-6 rounded-2xl border border-line shadow-card"
       >
         <div>
           <label className="block text-sm font-medium mb-1">이메일</label>
@@ -52,7 +52,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full px-3 py-2 rounded-lg border border-gomguk-200"
+            className="w-full px-3 py-2 rounded-lg border border-line"
           />
         </div>
         <div>
@@ -62,14 +62,14 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full px-3 py-2 rounded-lg border border-gomguk-200"
+            className="w-full px-3 py-2 rounded-lg border border-line"
           />
         </div>
         {err && <p className="text-sm text-red-600">{err}</p>}
         <button
           type="submit"
           disabled={loading}
-          className="w-full px-4 py-2 rounded-lg bg-gomguk-500 text-white hover:bg-gomguk-600 disabled:opacity-50"
+          className="w-full px-4 py-2 rounded-lg bg-coral-600 text-white hover:bg-coral-700 disabled:opacity-50"
         >
           {loading ? "로그인 중..." : "로그인"}
         </button>

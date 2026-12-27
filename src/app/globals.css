@@ -3,41 +3,129 @@
 @tailwind utilities;
 
 :root {
-  --background: #fdf8f3;
-  --foreground: #2b2118;
+  --background: #fcf9f4;
+  --foreground: #241c16;
+  --paper: #fcf9f4;
+  --line: #e8ddcf;
 }
 
 html,
 body {
   background: var(--background);
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+}
+
+body {
+  background-image:
+    radial-gradient(1100px 480px at 50% -160px, rgba(255, 244, 228, 0.95) 0%, rgba(252, 249, 244, 0) 68%),
+    radial-gradient(700px 360px at 100% 0%, rgba(251, 225, 219, 0.35) 0%, rgba(252, 249, 244, 0) 65%),
+    radial-gradient(640px 340px at 0% 30%, rgba(228, 234, 251, 0.35) 0%, rgba(252, 249, 244, 0) 65%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+::selection {
+  background: rgba(231, 125, 105, 0.28);
+  color: #241c16;
+}
+
+/* ── 공통 도구 ─────────────────────────────────────────── */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9c8874;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 연구 지도 배경 — 섬세한 도트 그리드 */
+.dot-grid {
+  background-image: radial-gradient(rgba(163, 134, 104, 0.24) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -10px -10px;
 }
 
 /* 카드 호버 */
 .card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 28px -10px rgba(86, 48, 20, 0.35);
+  box-shadow: 0 22px 44px -22px rgba(120, 70, 40, 0.38);
 }
 
-/* 스테이지 진행 바 */
+/* 스테이지 진행 바 (상세 화면) */
 .stage-track {
   background: linear-gradient(
     to right,
-    #dfb07f 0%,
-    #dfb07f var(--progress, 0%),
-    #f7ecdd var(--progress, 0%),
-    #f7ecdd 100%
+    #de634d 0%,
+    #de634d var(--progress, 0%),
+    #f7f1e8 var(--progress, 0%),
+    #f7f1e8 100%
   );
 }
 
 /* 텍스트 영역 리사이즈 */
 textarea {
   resize: vertical;
+}
+
+/* 폼 컨트롤 공통 포커스 링 (따뜻한 코랄) */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+select,
+textarea {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #ef9f8f;
+  box-shadow: 0 0 0 3px rgba(239, 159, 143, 0.2);
+  background-color: #fff;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #e77d69;
+  outline-offset: 2px;
+}
+
+/* 연구 지도 노드 기본 전환 */
+.map-node {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
