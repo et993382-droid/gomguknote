@@ -24,7 +24,8 @@ Parameters:
     Default: ''
     Description: >-
       사이트 공개 주소(예 https://note.example.com). 비워 두면 이 스택의
-      API Gateway 주소(https://<api-id>.execute-api.<region>.amazonaws.com)를 쓴다.
+      NEXTAUTH_URL 이 설정되지 않아 로그인이 동작하지 않는다(순환 참조 때문에 자동 설정 불가).
+      첫 배포 후 Outputs 의 ApiUrl 을 이 값으로 넣어 재배포한다.
 
   WebAdapterLayerVersion:
     Type: String
@@ -136,10 +137,12 @@ Resources:
           NODE_ENV: production
           # 앱 설정
           NEXTAUTH_SECRET: !Ref NextAuthSecret
+          # WebApi 를 직접 참조하면 WebFunction ↔ WebApi 순환 참조가 생겨 배포가 실패한다.
+          # 첫 배포 후 Outputs 의 ApiUrl 을 NextAuthUrl 파라미터로 넣어 한 번 더 배포한다.
           NEXTAUTH_URL: !If
             - HasNextAuthUrl
             - !Ref NextAuthUrl
-            - !Sub 'https://${WebApi}.execute-api.${AWS::Region}.amazonaws.com'
+            - !Ref AWS::NoValue
           TABLE_NAME: !Ref GomgukTable
           S3_BUCKET: !Ref AttachmentsBucket
           STAGE: !Ref Stage

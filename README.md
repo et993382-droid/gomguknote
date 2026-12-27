@@ -228,7 +228,7 @@ npm run dev                   # http://localhost:3000
 | 로그인 브루트포스 방어 | 같은 **IP+이메일**로 10분에 5회 실패하면 10분 차단. 차단 시 "N분 후 다시 시도" 안내 | `src/lib/auth.ts`, `src/lib/rate-limit.ts` |
 | 계정 존재 여부 숨김 | 없는 계정도 더미 bcrypt 해시와 비교 → 응답 시간으로 계정 유무를 알 수 없게 | `src/lib/auth.ts` |
 | 내부 오류 비노출 | DynamoDB 장애 등은 `LOGIN_UNAVAILABLE`로만 응답하고 상세는 서버 로그에만 기록 | `src/lib/auth.ts`, `src/components/LoginForm.tsx` |
-| 업로드 제한 | **최대 5MB**, 확장자 허용목록(pdf·png·jpg·webp·gif·txt·md·csv·pptx·docx·xlsx·hwp·hwpx·zip), 확장자-MIME 일치 검사, 본문 크기 선검사(413) | `src/lib/upload.ts`, `src/app/api/upload/route.ts` |
+| 업로드 제한 | **최대 4MB**, 확장자 허용목록(pdf·png·jpg·webp·gif·txt·md·csv·pptx·docx·xlsx·hwp·hwpx·zip), 확장자-MIME 일치 검사, 본문 크기 선검사(413) | `src/lib/upload.ts`, `src/app/api/upload/route.ts` |
 | 외부 링크 스킴 제한 | `http://`·`https://`만 허용(`javascript:`·`data:` 차단). 저장 시점(zod)과 렌더 시점 모두 검사 | `src/lib/url.ts`, `src/lib/validators.ts` |
 | 외부 링크 렌더 | `target="_blank"` + `rel="noopener noreferrer"` | `src/components/AttachmentManager.tsx` |
 | 초안 비공개 | **미확정(draft) 요구사항은 공개 상세 화면에 나오지 않음** (관리자만 "초안" 배지와 함께 표시) | `src/app/(public)/projects/[id]/page.tsx` |
@@ -267,9 +267,9 @@ npm run dev                   # http://localhost:3000
 | `/admin/login`에서 "지금은 로그인할 수 없습니다" | DynamoDB 접근 실패. CloudWatch 로그의 `[auth] 사용자 조회 실패` 확인 |
 | 관리자 로그인이 계속 실패 | `npm run admin:create` 를 실행했는지, `TABLE_NAME`이 같은지 확인 |
 | 첫 요청이 10초 넘게 걸림 | 콜드 스타트(Next 서버 부팅 + SDK 초기화). 두 번째부터는 빠름. 신경 쓰이면 Provisioned Concurrency(비용 발생) |
-| 업로드가 413/415 | 5MB·허용 확장자 제한 (의도된 동작) |
+| 업로드가 413/415 | 4MB·허용 확장자 제한 (의도된 동작) |
 | 파일 업로드 버튼이 안 보임 | `S3_BUCKET` 미설정 (의도된 동작) |
-| `413 Request Entity Too Large` (업로드) | HTTP API 페이로드 상한 10MB. 5MB 제한이라 보통은 걸리지 않음 |
+| `413 Request Entity Too Large` (업로드) | Lambda 요청 상한 6MB(base64 로 약 1.33배 커짐). 4MB 제한이라 보통은 걸리지 않음 |
 
 ---
 

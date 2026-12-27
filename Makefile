@@ -20,6 +20,8 @@ build-WebFunction: node_modules
 	mkdir -p $(ARTIFACTS_DIR)/.next
 	cp -R $(NEXT)/static $(ARTIFACTS_DIR)/.next/static
 	if [ -d public ]; then cp -R public $(ARTIFACTS_DIR)/public; fi
+	# Next 가 standalone 에 복사해 넣는 .env 는 배포 패키지에서 제외 (비밀값은 Lambda 환경변수로만)
+	rm -f $(ARTIFACTS_DIR)/.env $(ARTIFACTS_DIR)/.env.*
 	cp run.sh $(ARTIFACTS_DIR)/run.sh
 	chmod 755 $(ARTIFACTS_DIR)/run.sh
 	@echo "빌드 완료: $(ARTIFACTS_DIR)"

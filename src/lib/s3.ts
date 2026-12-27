@@ -11,13 +11,9 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 const region = process.env.AWS_REGION ?? "ap-northeast-2";
 const bucket = process.env.S3_BUCKET ?? process.env.AWS_S3_BUCKET ?? "";
 
-function credentials() {
-  const id = process.env.AWS_ACCESS_KEY_ID;
-  const secret = process.env.AWS_SECRET_ACCESS_KEY;
-  return id && secret ? { accessKeyId: id, secretAccessKey: secret } : undefined;
-}
-
-export const s3 = new S3Client({ region, credentials: credentials() });
+// credentials 를 직접 넘기지 않는다. Lambda 의 임시 키는 AWS_SESSION_TOKEN 이 함께 있어야 하는데,
+// 키 두 개만 넘기면 S3 가 InvalidAccessKeyId 로 거부한다. 기본 체인은 토큰까지 읽는다.
+export const s3 = new S3Client({ region });
 
 export function bucketName() {
   return bucket;
