@@ -78,9 +78,9 @@ export function RequirementManager({
         {items.map((it, i) => (
           <li
             key={it.id}
-            className="flex items-start gap-2 p-3 rounded-lg bg-white border border-gomguk-200"
+            className="flex items-start gap-2 p-3 rounded-lg bg-white border border-line"
           >
-            <span className="text-gomguk-400 font-mono w-8 pt-0.5">
+            <span className="text-ink-400 font-mono w-8 pt-0.5">
               {String(i + 1).padStart(2, "0")}.
             </span>
             <div className="flex-1">
@@ -94,19 +94,19 @@ export function RequirementManager({
                   <textarea
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
-                    className="flex-1 px-2 py-1 rounded border border-gomguk-200 text-sm"
+                    className="flex-1 px-2 py-1 rounded border border-line text-sm"
                     rows={2}
                   />
                   <div className="flex flex-col gap-1">
                     <button
                       onClick={() => saveEdit(it.id)}
-                      className="text-xs px-2 py-1 rounded bg-gomguk-500 text-white"
+                      className="text-xs px-2 py-1 rounded bg-coral-600 text-white"
                     >
                       저장
                     </button>
                     <button
                       onClick={() => setEditingId(null)}
-                      className="text-xs px-2 py-1 rounded border border-gomguk-200"
+                      className="text-xs px-2 py-1 rounded border border-line"
                     >
                       취소
                     </button>
@@ -116,8 +116,8 @@ export function RequirementManager({
                 <span
                   className={
                     it.status === "confirmed"
-                      ? "line-through text-gomguk-500"
-                      : "text-gomguk-800"
+                      ? "line-through text-ink-500"
+                      : "text-ink-800"
                   }
                 >
                   {it.content}
@@ -128,13 +128,13 @@ export function RequirementManager({
               <span className="flex gap-1 text-xs">
                 <button
                   onClick={() => toggle(it.id, it.status)}
-                  className="px-2 py-0.5 rounded border border-gomguk-200 hover:bg-gomguk-100"
+                  className="px-2 py-0.5 rounded border border-line hover:bg-paper-100"
                 >
                   {it.status === "confirmed" ? "취소" : "확정"}
                 </button>
                 <button
                   onClick={() => startEdit(it)}
-                  className="px-2 py-0.5 rounded border border-gomguk-200 hover:bg-gomguk-100"
+                  className="px-2 py-0.5 rounded border border-line hover:bg-paper-100"
                 >
                   편집
                 </button>
@@ -149,7 +149,7 @@ export function RequirementManager({
           </li>
         ))}
         {items.length === 0 && (
-          <li className="text-gomguk-500 text-sm">요구사항이 없습니다.</li>
+          <li className="text-ink-500 text-sm">요구사항이 없습니다.</li>
         )}
       </ol>
       {canEdit && (
@@ -158,14 +158,14 @@ export function RequirementManager({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="새 요구사항 입력..."
-            className="flex-1 px-3 py-1.5 rounded-lg border border-gomguk-200"
+            className="flex-1 px-3 py-1.5 rounded-lg border border-line"
             onKeyDown={(e) => {
               if (e.key === "Enter") add();
             }}
           />
           <button
             onClick={add}
-            className="px-4 py-1.5 rounded-lg bg-gomguk-500 text-white hover:bg-gomguk-600"
+            className="px-4 py-1.5 rounded-lg bg-coral-600 text-white hover:bg-coral-700"
           >
             추가
           </button>

@@ -2,9 +2,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getAdminSession } from "@/lib/auth";
 import { SignOutButton } from "@/components/SignOutButton";
+import { GomgukMark } from "@/components/GomgukMark";
 
 export const dynamic = "force-dynamic";
-
 export default async function AdminLayout({
   children,
 }: {
@@ -16,19 +16,23 @@ export default async function AdminLayout({
   if (!session) redirect("/admin/login");
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-gomguk-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/admin" className="font-bold">
-              🍲 관리자
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-paper-50/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Link href="/admin" className="flex items-center gap-2 pr-2">
+              <GomgukMark className="h-8 w-8" gradientId="gomguk-admin-gradient" />
+              <span className="text-[15px] font-extrabold tracking-tight text-ink-900">관리자</span>
             </Link>
-            <Link href="/" className="text-sm text-gomguk-600 hover:underline">
+            <Link
+              href="/"
+              className="rounded-full px-3 py-1.5 text-[13px] font-medium text-ink-500 transition-colors hover:bg-white/80 hover:text-ink-900"
+            >
               사이트 보기
             </Link>
             <Link
               href="/admin/trash"
-              className="text-sm text-gomguk-600 hover:underline"
+              className="rounded-full px-3 py-1.5 text-[13px] font-medium text-ink-500 transition-colors hover:bg-white/80 hover:text-ink-900"
             >
               휴지통
             </Link>
@@ -36,7 +40,7 @@ export default async function AdminLayout({
           <SignOutButton />
         </div>
       </header>
-      <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
 }

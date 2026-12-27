@@ -133,7 +133,7 @@ export function AttachmentManager({
           return (
             <li
               key={a.id}
-              className="flex items-center justify-between gap-2 p-3 rounded-lg bg-white border border-gomguk-200"
+              className="flex items-center justify-between gap-2 p-3 rounded-lg bg-white border border-line"
             >
               <div className="min-w-0">
                 {href ? (
@@ -141,22 +141,22 @@ export function AttachmentManager({
                     href={href}
                     target={isLink ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="font-medium text-gomguk-800 hover:underline truncate"
+                    className="font-medium text-ink-800 hover:underline truncate"
                   >
                     {isLink ? "🔗" : "📄"} {a.name}
                   </a>
                 ) : (
-                  <span className="font-medium text-gomguk-800 truncate">
+                  <span className="font-medium text-ink-800 truncate">
                     📄 {a.name}
                   </span>
                 )}
                 {a.fileSize ? (
-                  <span className="ml-2 text-xs text-gomguk-400">
+                  <span className="ml-2 text-xs text-ink-400">
                     {formatSize(a.fileSize)}
                   </span>
                 ) : null}
                 {isLink && (
-                  <span className="ml-2 text-xs text-gomguk-400">외부 링크</span>
+                  <span className="ml-2 text-xs text-ink-400">외부 링크</span>
                 )}
               </div>
               {canEdit && (
@@ -171,7 +171,7 @@ export function AttachmentManager({
           );
         })}
         {items.length === 0 && (
-          <li className="text-gomguk-500 text-sm">첨부가 없습니다.</li>
+          <li className="text-ink-500 text-sm">첨부가 없습니다.</li>
         )}
       </ul>
 
@@ -182,17 +182,17 @@ export function AttachmentManager({
               value={linkName}
               onChange={(e) => setLinkName(e.target.value)}
               placeholder="링크 이름"
-              className="px-3 py-1.5 rounded-lg border border-gomguk-200 w-40"
+              className="px-3 py-1.5 rounded-lg border border-line w-40"
             />
             <input
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               placeholder="https://..."
-              className="flex-1 px-3 py-1.5 rounded-lg border border-gomguk-200"
+              className="flex-1 px-3 py-1.5 rounded-lg border border-line"
             />
             <button
               onClick={addLink}
-              className="px-3 py-1.5 rounded-lg bg-gomguk-500 text-white hover:bg-gomguk-600"
+              className="px-3 py-1.5 rounded-lg bg-coral-600 text-white hover:bg-coral-700"
             >
               링크 추가
             </button>
@@ -200,7 +200,7 @@ export function AttachmentManager({
           <div className="flex items-center gap-2">
             {uploadsEnabled ? (
               <>
-                <label className="px-3 py-1.5 rounded-lg border border-gomguk-300 cursor-pointer hover:bg-gomguk-100">
+                <label className="px-3 py-1.5 rounded-lg border border-ink-300 cursor-pointer hover:bg-paper-100">
                   {uploading ? "업로드 중..." : "📄 파일 업로드"}
                   <input
                     type="file"
@@ -210,12 +210,12 @@ export function AttachmentManager({
                     disabled={uploading}
                   />
                 </label>
-                <span className="text-xs text-gomguk-400">
+                <span className="text-xs text-ink-400">
                   PDF·이미지·문서, 최대 {MAX_UPLOAD_LABEL}
                 </span>
               </>
             ) : (
-              <span className="text-xs text-gomguk-500">
+              <span className="text-xs text-ink-500">
                 파일 업로드가 꺼져 있습니다. (S3 환경변수 미설정 — 링크 첨부는 사용 가능)
               </span>
             )}

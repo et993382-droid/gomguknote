@@ -77,12 +77,12 @@ export default async function ProjectDetailPage({
   );
 
   return (
-    <article className="max-w-3xl mx-auto">
+    <article className="mx-auto max-w-3xl">
       <Link
-        href="/"
-        className="text-sm text-gomguk-600 hover:underline mb-4 inline-block"
+        href="/#notes"
+        className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/75 px-3.5 py-1.5 text-[13px] font-medium text-ink-600 transition hover:border-ink-300 hover:bg-white hover:text-ink-900"
       >
-        ← 목록으로
+        ← 기록 노트
       </Link>
 
       {thumbnailUrl && (
@@ -90,46 +90,65 @@ export default async function ProjectDetailPage({
         <img
           src={thumbnailUrl}
           alt={project.title}
-          className="w-full aspect-[16/9] object-cover rounded-2xl mb-6"
+          className="mt-5 aspect-[16/9] w-full rounded-[22px] border border-line object-cover shadow-card"
         />
       )}
 
-      <div className="mb-4">
+      <div className="mt-5 flex flex-wrap items-center gap-2">
         <StageBadge stage={project.stage} />
+        <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-ink-400">
+          R&amp;D NOTE
+        </span>
       </div>
-      <h1 className="text-3xl font-bold mb-2">{project.title}</h1>
-      <p className="text-gomguk-700 mb-6">{project.summary}</p>
+      <h1 className="mt-2 break-keep text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">
+        {project.title}
+      </h1>
+      <p className="mt-3 break-keep text-[15px] leading-relaxed text-ink-500">{project.summary}</p>
 
-      <StageProgress stage={project.stage} />
+      <div className="mt-5 rounded-2xl border border-line bg-white/70 p-3.5">
+        <StageProgress stage={project.stage} />
+      </div>
 
       {project.content && (
-        <section className="mt-8 whitespace-pre-wrap text-gomguk-800 leading-relaxed">
+        <section className="mt-7 whitespace-pre-wrap break-keep rounded-[22px] border border-line bg-white/80 p-5 text-[15px] leading-relaxed text-ink-700 shadow-card sm:p-6">
           {project.content}
         </section>
       )}
 
       <section className="mt-10">
-        <h2 className="text-xl font-bold mb-1">01. 요구사항 명세</h2>
-        {isAdmin && draftCount > 0 && (
-          <p className="text-xs text-gomguk-500 mb-2">
-            초안 {draftCount}개는 관리자에게만 보입니다. (공개 화면에는 확정된 항목만 표시)
-          </p>
-        )}
-        <RequirementManager
-          projectId={project.id}
-          initial={requirements}
-          canEdit={isAdmin}
-        />
+        <div className="flex flex-wrap items-baseline gap-2">
+          <h2 className="text-xl font-extrabold tracking-tight text-ink-900">
+            <span className="mr-2 font-mono text-sm font-semibold text-coral-500">01</span>
+            요구사항 명세
+          </h2>
+          {isAdmin && draftCount > 0 && (
+            <p className="text-xs text-ink-400">
+              초안 {draftCount}개는 관리자에게만 보입니다. (공개 화면에는 확정된 항목만 표시)
+            </p>
+          )}
+        </div>
+        <div className="mt-3">
+          <RequirementManager
+            projectId={project.id}
+            initial={requirements}
+            canEdit={isAdmin}
+          />
+        </div>
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-bold mb-3">02. 첨부파일</h2>
-        <AttachmentManager
-          projectId={project.id}
-          initial={attachments}
-          canEdit={isAdmin}
-          uploadsEnabled={isS3Configured()}
-        />
+        <h2 className="text-xl font-extrabold tracking-tight text-ink-900">
+          <span className="mr-2 font-mono text-sm font-semibold text-coral-500">02</span>
+          첨부파일
+        </h2>
+        <div className="mt-3">
+          <AttachmentManager
+            projectId={project.id}
+            initial={attachments}
+            canEdit={isAdmin}
+            uploadsEnabled={isS3Configured()}
+          />
+        </div>
       </section>
 
       {isAdmin && <AdminActions projectId={project.id} />}

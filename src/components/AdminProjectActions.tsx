@@ -14,7 +14,7 @@ export function AdminProjectActions({ projectId }: { projectId: string }) {
     <span className="flex gap-2 text-sm whitespace-nowrap">
       <Link
         href={`/admin/projects/${projectId}/edit`}
-        className="text-gomguk-600 hover:underline"
+        className="text-ink-600 hover:underline"
       >
         수정
       </Link>

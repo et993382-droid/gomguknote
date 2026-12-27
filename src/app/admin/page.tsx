@@ -14,15 +14,15 @@ export default async function AdminPage() {
         <h1 className="text-2xl font-bold">프로젝트 관리</h1>
         <Link
           href="/admin/projects/new"
-          className="px-4 py-2 rounded-lg bg-gomguk-500 text-white hover:bg-gomguk-600"
+          className="shrink-0 whitespace-nowrap rounded-lg bg-coral-600 px-4 py-2 text-sm font-semibold text-white hover:bg-coral-700"
         >
           + 새 프로젝트
         </Link>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gomguk-200 divide-y divide-gomguk-100">
+      <div className="bg-white/85 rounded-2xl border border-line shadow-card divide-y divide-line/70">
         {projects.length === 0 ? (
-          <p className="p-6 text-gomguk-500">프로젝트가 없습니다.</p>
+          <p className="p-6 text-ink-500">프로젝트가 없습니다.</p>
         ) : (
           projects.map((p) => (
             <div
@@ -36,7 +36,7 @@ export default async function AdminPage() {
                 >
                   {p.title}
                 </Link>
-                <div className="text-sm text-gomguk-500 truncate">
+                <div className="text-sm text-ink-500 truncate">
                   {p.summary}
                 </div>
                 <div className="mt-1">

@@ -14,7 +14,7 @@ export function AdminActions({ projectId }: { projectId: string }) {
     <div className="mt-10 flex gap-2">
       <Link
         href={`/admin/projects/${projectId}/edit`}
-        className="px-3 py-1.5 rounded-lg border border-gomguk-300 hover:bg-gomguk-100"
+        className="px-3 py-1.5 rounded-lg border border-ink-300 hover:bg-paper-100"
       >
         ✏️ 수정
       </Link>
